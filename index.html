@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AltGen — Alt-text SEO instantané</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0e0e0f; --bg2: #161618; --bg3: #1e1e21;
+      --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+      --text: #f0f0ee; --muted: #77776f;
+      --accent: #d4f544; --accent-dim: rgba(212,245,68,0.1);
+      --danger: #ff5c5c; --success: #4dca8a;
+      --radius: 10px; --radius-lg: 16px;
+      --mono: 'DM Mono', monospace; --sans: 'Syne', sans-serif;
+    }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 3rem 1.25rem 6rem; }
+    .wrap { width: 100%; max-width: 600px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); background: var(--accent-dim); border: 0.5px solid rgba(212,245,68,0.2); border-radius: 999px; padding: 4px 12px; margin-bottom: 20px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+    h1 { font-size: 40px; font-weight: 800; line-height: 1.1; margin-bottom: 8px; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .sub { font-family: var(--mono); font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 2.5rem; }
+    .section { margin-bottom: 1.25rem; }
+    .label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { font-family: var(--sans); font-size: 13px; font-weight: 700; padding: 6px 16px; border-radius: 999px; border: 0.5px solid var(--border2); background: var(--bg2); color: var(--muted); cursor: pointer; transition: all 0.15s; }
+    .pill:hover { color: var(--text); }
+    .pill.active { background: var(--accent-dim); border-color: rgba(212,245,68,0.35); color: var(--accent); }
+    .upload-zone { border: 1.5px dashed var(--border2); border-radius: var(--radius-lg); padding: 2.5rem 1.5rem; text-align: center; cursor: pointer; position: relative; background: var(--bg2); transition: border-color 0.2s, background 0.2s; }
+    .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: var(--bg3); }
+    .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .upload-icon { width: 48px; height: 48px; margin: 0 auto 14px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg3); display: flex; align-items: center; justify-content: center; }
+    .upload-icon svg { width: 22px; height: 22px; stroke: var(--muted); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .upload-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .upload-hint { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .preview { display: none; gap: 16px; align-items: center; margin-bottom: 1.25rem; }
+    .preview.on { display: flex; flex-wrap: wrap; }
+    .preview img { width: 180px; height: 130px; object-fit: cover; border-radius: var(--radius); border: 0.5px solid var(--border2); flex-shrink: 0; }
+    .preview-info { flex: 1; min-width: 160px; }
+    .preview-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; word-break: break-all; }
+    .preview-size { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .change-btn { margin-top: 10px; font-family: var(--mono); font-size: 12px; padding: 5px 12px; border-radius: 6px; border: 0.5px solid var(--border2); background: transparent; color: var(--muted); cursor: pointer; transition: color 0.15s; }
+    .change-btn:hover { color: var(--text); }
+    .btn { width: 100%; padding: 14px; font-family: var(--sans); font-weight: 800; font-size: 16px; background: var(--accent); color: #0e0e0f; border: none; border-radius: var(--radius); cursor: pointer; transition: opacity 0.15s, transform 0.1s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn:hover { opacity: 0.88; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .spinner { width: 16px; height: 16px; border: 2px solid #0e0e0f; border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+    .btn.loading .spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .result { display: none; background: var(--bg2); border: 0.5px solid var(--border2); border-radius: var(--radius-lg); padding: 1.25rem; margin-top: 1.25rem; }
+    .result.on { display: block; }
+    .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .result-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .copy-btn { font-family: var(--mono); font-size: 12px; padding: 4px 12px; border-radius: 6px; border: 0.5px solid var(--border2); background: var(--bg3); color: var(--muted); cursor: pointer; transition: color 0.15s; }
+    .copy-btn:hover { color: var(--accent); }
+    .result-text { font-family: var(--mono); font-size: 14px; line-height: 1.7; background: var(--bg3); border-radius: var(--radius); padding: 12px 14px; color: var(--text); }
+    .char-count { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 8px; text-align: right; }
+    .kws { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .kw { font-family: var(--mono); font-size: 11px; padding: 3px 10px; border-radius: 999px; background: var(--accent-dim); border: 0.5px solid rgba(212,245,68,0.18); color: var(--accent); }
+    .error { display: none; font-family: var(--mono); font-size: 13px; color: var(--danger); background: rgba(255,92,92,0.07); border: 0.5px solid rgba(255,92,92,0.2); border-radius: var(--radius); padding: 12px 14px; margin-top: 1rem; }
+    .error.on { display: block; }
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 2rem; }
+    .stat { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .stat-l { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .stat-v { font-size: 22px; font-weight: 800; }
+    .stat-v.g { color: var(--success); }
+    footer { margin-top: 3rem; font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: center; }
+    footer b { color: var(--accent); font-weight: 400; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow"><div class="dot"></div>Powered by Claude Vision</div>
+  <h1>Alt-text <em>AI</em></h1>
+  <p class="sub">upload image → analyse → alt-text SEO prêt en 3 secondes</p>
+  <div class="section">
+    <div class="label">Langue</div>
+    <div class="pills" id="langPills">
+      <button class="pill active" data-lang="fr">Français</button>
+      <button class="pill" data-lang="en">English</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="label">Ton</div>
+    <div class="pills" id="tonePills">
+      <button class="pill active" data-tone="seo">SEO</button>
+      <button class="pill" data-tone="accessible">Accessibilité</button>
+      <button class="pill" data-tone="ecommerce">E-commerce</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="label">Longueur</div>
+    <div class="pills" id="lenPills">
+      <button class="pill active" data-len="short">Court &lt;100</button>
+      <button class="pill" data-len="medium">Moyen ~150</button>
+      <button class="pill" data-len="long">Long ~250</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="label">Image</div>
+    <div class="upload-zone" id="dropZone">
+      <input type="file" id="fileInput" accept="image/*" />
+      <div class="upload-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div class="upload-title">Glisse une image ici</div>
+      <div class="upload-hint">JPG, PNG, WebP — ou clique pour parcourir</div>
+    </div>
+  </div>
+  <div class="preview" id="preview">
+    <img id="previewImg" src="" alt="" />
+    <div class="preview-info">
+      <div class="preview-name" id="previewName"></div>
+      <div class="preview-size" id="previewSiz
